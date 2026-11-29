@@ -25,7 +25,7 @@ import tempfile
 from pathlib import Path
 
 
-VERSION = "2.20.0"
+VERSION = "2.20.1"
 APP_NAME = "Runsheet Pilot"
 
 # Release notes, newest first. ONE source of truth: the what's-new popup
@@ -41,6 +41,14 @@ APP_NAME = "Runsheet Pilot"
 # The same lines go in the GitHub release body.
 # tests/test_whats_new.py enforces the cap AND that VERSION has an entry.
 RELEASE_NOTES = {
+    "2.20.1": [
+        "Service folders is first in Settings now, and each template says "
+        + "whether it's set up.",
+        "Not set up yet? I suggest the folders that look like that service — "
+        + "click Add and they're in.",
+        "Under Step 1, “Check & save” means I picked the folders and they "
+        + "aren't saved yet.",
+    ],
     "2.20.0": [
         "Every announcement in your Announcements folder now goes in, under "
         + "the line it belongs to. Preach slides go under the preach, and "
