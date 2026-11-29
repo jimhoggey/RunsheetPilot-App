@@ -51,14 +51,24 @@ CREDITS_URL = "https://openrouter.ai/api/v1/credits"
 #
 # The owner's call (Sept 2026): tune and test for GPT-4.1 mini, with
 # Claude Haiku as the alternative and OpenRouter Auto as the last resort —
-# fewer models, fewer ways to fail. Both named models also read a PDF.
+# fewer models, fewer ways to fail. Every named model also reads a PDF.
+# 29 Nov 2026: GPT-4.1 leads. In the labelled eval (.claude/skills/
+# prompt-eval) mini lost a whole worship set's songs in 2 reads of 6; GPT-4.1
+# never did, for about a cent more a runsheet. Mini stays as the cheap pick.
 RECOMMENDED = [
+    {
+        "id": "openai/gpt-4.1",
+        "label": "GPT-4.1",
+        "why": "Reads every runsheet layout we test without losing a song. "
+               "About a cent a runsheet.",
+        "starred": True,
+    },
     {
         "id": "openai/gpt-4.1-mini",
         "label": "GPT-4.1 mini",
-        "why": "Built for structured extraction. Consistent run to run — "
-               "the reason to pay is repeatability, not raw ability.",
-        "starred": True,
+        "why": "A fifth of the price. Now and then misses songs listed "
+               "under a worship line.",
+        "starred": False,
     },
     {
         "id": "anthropic/claude-haiku-4.5",
@@ -207,10 +217,10 @@ def provider_failure(resp):
 
 
 # With credit on the key, Automatic and any free pick run on these, first
-# available wins: the starred recommendation, Claude Haiku, then
-# OpenRouter's own router.
-PAID_DEFAULTS = ("openai/gpt-4.1-mini", "anthropic/claude-haiku-4.5",
-                 "openrouter/auto")
+# available wins: the starred recommendation, GPT-4.1 mini, Claude Haiku,
+# then OpenRouter's own router.
+PAID_DEFAULTS = ("openai/gpt-4.1", "openai/gpt-4.1-mini",
+                 "anthropic/claude-haiku-4.5", "openrouter/auto")
 
 
 def pick_paid_model(catalogue: dict):

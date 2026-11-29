@@ -72,3 +72,5 @@ CLAUDE.md
 
 # Sample runsheets — real church PDFs may contain volunteer names / PII
 *.pdf
+# ...and so do the labelled answers for them (prompt-eval/eval.py)
+.claude/skills/prompt-eval/cases/local/

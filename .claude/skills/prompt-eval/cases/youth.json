@@ -1,0 +1,20 @@
+{"source": "youth.txt",
+ "about": "Synthetic. A piped list in 24-hour time whose worship block and response list their songs in the notes, with a medley among them.",
+ "lines": [
+  {"title": "Team Setup + Soundcheck", "time": "18:00", "type": ["other"]},
+  {"title": "Team Huddle + Prayer", "time": "18:30", "type": ["prayer_and_ministry", "other"]},
+  {"title": "Doors Open + Hangout", "time": "18:45", "type": ["other"], "notes": ["Canteen", "60%"]},
+  {"title": "Countdown Video", "time": "19:00", "type": ["other"]},
+  {"title": "Praise and Worship", "time": "19:05", "type": ["prayer_and_ministry"]},
+  {"title": "Praise", "split": true, "type": ["song"]},
+  {"title": "Trust In God", "split": true, "type": ["song"]},
+  {"title": "Holy Forever / Agnus Dei", "split": true, "type": ["song"]},
+  {"title": "Welcome + Game: Bec & Tane", "time": "19:25", "type": ["mc_on_stage"], "notes": ["Chubby Bunny"]},
+  {"title": "Notices", "time": "19:30", "type": ["announcement"], "notes": ["Summer Camp"]},
+  {"title": "Offering", "time": "19:33", "type": ["other"]},
+  {"title": "Message: Rory", "time": "19:35", "type": ["sermon"], "notes": ["Chosen", "John 15:16"]},
+  {"title": "Response", "time": "20:00", "type": ["prayer_and_ministry"], "notes": ["Prayer team", "20%"]},
+  {"title": "Jireh", "split": true, "type": ["song"]},
+  {"title": "Wrap Up + Small Groups: Bec", "time": "20:10", "type": ["mc_on_stage"]},
+  {"title": "Supper + Hang", "time": "20:15", "type": ["other"]}
+ ]}

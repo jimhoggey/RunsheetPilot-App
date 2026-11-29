@@ -1,0 +1,20 @@
+{"source": "sunday.txt",
+ "about": "Synthetic. Songs on their own timed rows, one with its leader's name, a medley, a reprise, a slot that names no song, a roster line and a footer song list.",
+ "lines": [
+  {"title": "Pre-Service Prayer in the Green Room", "time": "9:40 AM", "type": ["prayer_and_ministry", "other"]},
+  {"title": "Countdown Video", "time": "9:55 AM", "type": ["other"], "notes": ["Lights 40%"]},
+  {"title": "Praise - Maja", "time": "10:00 AM", "type": ["song"]},
+  {"title": "This Is Amazing Grace", "time": "10:04 AM", "type": ["song"]},
+  {"title": "Welcome: Bao & Lin", "time": "10:09 AM", "type": ["mc_on_stage"], "notes": ["New Here"]},
+  {"title": "Gratitude", "time": "10:13 AM", "type": ["song"]},
+  {"title": "Firm Foundation / Cornerstone", "time": "10:18 AM", "type": ["song"]},
+  {"title": "Kids Church Out", "time": "10:24 AM", "type": ["announcement"], "notes": ["check-in"]},
+  {"title": "Giving Talk + Offering - Lin", "time": "10:27 AM", "type": ["other", "mc_on_stage"], "notes": ["Ways to Give"]},
+  {"title": "Bible Reading: Isaiah 9:2-7 - Tomas", "time": "10:32 AM", "type": ["other"]},
+  {"title": "Message: A Light Has Dawned - Ps Grace", "time": "10:35 AM", "type": ["sermon"], "notes": ["Advent folder"]},
+  {"title": "Response Song", "time": "11:05 AM", "type": ["prayer_and_ministry"], "notes": ["15%"]},
+  {"title": "Reprise This Is Amazing Grace", "time": "11:13 AM", "type": ["song"]},
+  {"title": "Notices", "time": "11:17 AM", "type": ["announcement"], "notes": ["Carols", "Christmas Eve"]},
+  {"title": "Close - Bao", "time": "11:20 AM", "type": ["mc_on_stage"]},
+  {"title": "Morning Tea + Post Service Loop", "time": "11:22 AM", "type": ["other"]}
+ ]}
