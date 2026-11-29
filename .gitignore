@@ -70,7 +70,15 @@ graphify-out/
 # deliberately NOT pushed to GitHub.
 CLAUDE.md
 
-# Sample runsheets — real church PDFs may contain volunteer names / PII
+# Runsheets stay on this machine: they carry people's names.
 *.pdf
+*.docx
+*.heic
+*.png
+*.jpg
+*.jpeg
+!assets/*.png
+!assets/*.jpg
+!assets/*.jpeg
 # ...and so do the labelled answers for them (prompt-eval/eval.py)
 .claude/skills/prompt-eval/cases/local/

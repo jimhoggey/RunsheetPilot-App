@@ -32,7 +32,7 @@ _NORMAL_INPUTS = [
     "١٥ min",
     # ...and ones that must NOT match.
     "for 35:00", "20 mx", "20 mm", "5m30s", "20", "", "min 20",
-    "Preach - Ps Cathie Green", "G2:4",
+    "Preach - Ps Tane Moss", "G2:4",
 ]
 
 

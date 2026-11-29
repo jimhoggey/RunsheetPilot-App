@@ -10,17 +10,17 @@ def _item(title, type_="other", mins=10):
 
 
 RUNSHEET = [_item("Welcome", "mc_on_stage", 5), _item("Worship", "prayer_and_ministry", 30),
-            _item("Games Rotation: Oli, Mia, Amos"), _item("Announcements", "announcement", 5),
+            _item("Games Rotation: Ari, Ivy, Omar"), _item("Announcements", "announcement", 5),
             _item("Preach", "sermon", 30), _item("Build My Life", "song", 5)]
 
 
 @pytest.mark.parametrize("title, type_, key", [
     ("Worship", "prayer_and_ministry", True),
-    ("Games Rotation: Oli, Mia, Amos", "other", True),
-    ("Games Rotation: Oli, Mia, Amos", "mc_on_stage", True),   # seen live
+    ("Games Rotation: Ari, Ivy, Omar", "other", True),
+    ("Games Rotation: Ari, Ivy, Omar", "mc_on_stage", True),   # seen live
     ("Games night next Friday", "announcement", False),
     ("Preach", "sermon", True),
-    ("Message — Ps Cathie", "sermon", True),     # the type says sermon
+    ("Message — Ps Tane", "sermon", True),     # the type says sermon
     ("Preaching", "other", True),
     ("Welcome", "mc_on_stage", False),
     ("Response Moment and Prayer", "prayer_and_ministry", False),
@@ -52,6 +52,6 @@ def test_every_timed_item_but_songs_gets_a_timer_by_default(made):
 def test_key_parts_only_times_the_sermon_worship_and_games(made):
     result = _create_pp_timers("http://pp", "Sunday", RUNSHEET, key_only=True)
     assert [n.split(". ", 1)[1] for n in made] == [
-        "Worship (30 min)", "Games Rotation: Oli, Mia, Amos (10 min)", "Preach (30 min)"]
+        "Worship (30 min)", "Games Rotation: Ari, Ivy, Omar (10 min)", "Preach (30 min)"]
     # Service Mate's auto-track keys timers by runsheet position.
     assert sorted(result["timer_names"]) == [1, 2, 4]

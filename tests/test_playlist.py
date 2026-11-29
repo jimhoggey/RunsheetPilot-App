@@ -130,7 +130,7 @@ def test_library_match_on_non_song_becomes_presentation_item():
     payload = build_playlist_payload([{
         "parsed": {
             "type": "announcement",
-            "title": "Culture Moment - Generosity - Ps Sarah",
+            "title": "Culture Moment - Generosity - Ps Anne",
             "notes": "10:00 AM",
             "library_match": {"uuid": "lib-culture-uuid",
                               "name": "Culture",

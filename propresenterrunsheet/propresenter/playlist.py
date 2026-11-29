@@ -99,7 +99,7 @@ def header_label(p: dict) -> str:
 
     Read at a glance, mid-service, by the person running screens. It
     answers what is coming up and when — nothing else. The people's names
-    ride along inside the title ("MC Welcome: Ollie & Elliot"), which is
+    ride along inside the title ("MC Welcome: Leo & Amy"), which is
     where the model already puts them.
 
     `notes` is deliberately NOT included. It holds the runsheet's bullet

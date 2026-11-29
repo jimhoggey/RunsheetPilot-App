@@ -72,11 +72,11 @@ def test_ragged_rows_keep_only_the_cells_they_have():
     """A blank Notes cell must not shift the next row's text into it."""
     cells = [
         obs("7:36pm", 0, 100), obs("Culture Moment", 200, 100),
-        obs("7:40pm", 0, 200), obs("Message", 200, 200), obs("Ps Jim", 400, 200),
+        obs("7:40pm", 0, 200), obs("Message", 200, 200), obs("Ps Hannah", 400, 200),
     ]
     assert observations_to_text(cells).splitlines() == [
         "7:36pm    Culture Moment",
-        "7:40pm    Message    Ps Jim",
+        "7:40pm    Message    Ps Hannah",
     ]
 
 

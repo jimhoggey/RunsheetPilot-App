@@ -32,12 +32,12 @@ Youth Service : Community Night
 5:00 PM 30 Team Setup & Band practice
 5:30 PM 30 Team prayer + Meeting
 6:00 PM 25 Youth Arrival + Hangout
-Welcome & Carpark: Rachel & Sarah Chani
-Help Set up Food Talk to Drew, snack bar inside
-6:25 PM 5 MC Welcome: Ollie & Elliot
+Welcome & Carpark: Wren & Anne Kim
+Help Set up Food Talk to Jo, snack bar inside
+6:25 PM 5 MC Welcome: Leo & Amy
 - Invite Night Coming up
-6:30 PM 40 Games Fun Month Amos & Ethan
-7:10 PM 5 Culture Moment: Ollie & Elliot
+6:30 PM 40 Games Fun Month Omar & Felix
+7:10 PM 5 Culture Moment: Leo & Amy
 7:15 PM 45 Connect Groups
 8:00 PM 0 Close & Hangout
 """
@@ -56,9 +56,9 @@ def test_every_timed_row_is_found():
         ("5:00 PM", "Team Setup & Band practice"),
         ("5:30 PM", "Team prayer + Meeting"),
         ("6:00 PM", "Youth Arrival + Hangout"),
-        ("6:25 PM", "MC Welcome: Ollie & Elliot"),
-        ("6:30 PM", "Games Fun Month Amos & Ethan"),
-        ("7:10 PM", "Culture Moment: Ollie & Elliot"),
+        ("6:25 PM", "MC Welcome: Leo & Amy"),
+        ("6:30 PM", "Games Fun Month Omar & Felix"),
+        ("7:10 PM", "Culture Moment: Leo & Amy"),
         ("7:15 PM", "Connect Groups"),
         ("8:00 PM", "Close & Hangout"),
     ]
@@ -117,9 +117,9 @@ def test_the_actual_14_aug_failure_is_rescued():
     """The model returned only the five later rows; the three
     pre-service rows come back, in time order, at the front."""
     model_items = [
-        _item("MC Welcome: Ollie & Elliot", "6:25 PM", 5),
-        _item("Games Fun Month Amos & Ethan", "6:30 PM", 40),
-        _item("Culture Moment: Ollie & Elliot", "7:10 PM", 5),
+        _item("MC Welcome: Leo & Amy", "6:25 PM", 5),
+        _item("Games Fun Month Omar & Felix", "6:30 PM", 40),
+        _item("Culture Moment: Leo & Amy", "7:10 PM", 5),
         _item("Connect Groups", "7:15 PM", 45),
         _item("Close & Hangout", "8:00 PM", 0),
     ]
@@ -140,9 +140,9 @@ def test_nothing_missing_changes_nothing():
         _item("Team Setup & Band practice", "5:00 PM", 30),
         _item("Team prayer + Meeting", "5:30 PM", 30),
         _item("Youth Arrival + Hangout", "6:00 PM", 25),
-        _item("MC Welcome: Ollie & Elliot", "6:25 PM", 5),
-        _item("Games Fun Month Amos & Ethan", "6:30 PM", 40),
-        _item("Culture Moment: Ollie & Elliot", "7:10 PM", 5),
+        _item("MC Welcome: Leo & Amy", "6:25 PM", 5),
+        _item("Games Fun Month Omar & Felix", "6:30 PM", 40),
+        _item("Culture Moment: Leo & Amy", "7:10 PM", 5),
         _item("Connect Groups", "7:15 PM", 45),
         _item("Close & Hangout", "8:00 PM", 0),
     ]
@@ -152,11 +152,11 @@ def test_nothing_missing_changes_nothing():
 
 
 def test_rows_are_matched_by_time_even_if_the_model_reworded_the_title():
-    """'Games Fun Month: Amos & Ethan' (colon added per the title rule)
+    """'Games Fun Month: Omar & Felix' (colon added per the title rule)
     must still count as covering the 6:30 row."""
-    model_items = [_item("Games Fun Month: Amos & Ethan", "6:30 PM", 40)]
+    model_items = [_item("Games Fun Month: Omar & Felix", "6:30 PM", 40)]
     _items, rescued = rescue_missing_rows(
-        model_items, "6:30 PM 40 Games Fun Month Amos & Ethan\n")
+        model_items, "6:30 PM 40 Games Fun Month Omar & Felix\n")
     assert rescued == 0
 
 
@@ -221,13 +221,10 @@ def test_the_real_runsheet_pdf_end_to_end():
         pytest.skip("sample runsheet not present")
     from propresenterrunsheet.parsing.pdf import extract_pdf_text
     rows = extract_timed_rows(extract_pdf_text(str(pdf)))
-    assert [r["title"] for r in rows] == [
-        "Team Setup & Band practice",
-        "Team prayer + Meeting",
-        "Youth Arrival + Hangout",
-        "MC Welcome: Ollie & Elliot",
-        "Games Fun Month Amos & Ethan",
-        "Culture Moment: Ollie & Elliot",
-        "Connect Groups",
-        "Close & Hangout",
-    ]
+    # The real file's names stay out of the repo: named rows are checked
+    # by their opening words.
+    want = ["Team Setup & Band practice", "Team prayer + Meeting",
+            "Youth Arrival + Hangout", "MC Welcome:", "Games Fun Month",
+            "Culture Moment:", "Connect Groups", "Close & Hangout"]
+    assert len(rows) == len(want)
+    assert all(r["title"].startswith(w) for r, w in zip(rows, want))

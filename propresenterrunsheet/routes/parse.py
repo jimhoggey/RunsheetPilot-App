@@ -1426,7 +1426,7 @@ def api_parse_cancel():
 
 
 # A line its title says someone is speaking on: never a song, whatever the
-# model says. "Look At What The Lord Has Done - Laura MC" is an MC recap
+# model says. "Look At What The Lord Has Done - Bec MC" is an MC recap
 # between songs (owner, 29 Nov 2026), and live the model still took it for
 # the song of that name because its notes said "Within praise song".
 _SPEAKER = re.compile(r"\b(?:MC|M\.C\.|emcee|host)\b", re.I)

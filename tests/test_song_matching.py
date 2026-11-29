@@ -23,11 +23,11 @@ YA = [
     {"type": "other", "title": "5 Minute Timer"},
     {"type": "prayer_and_ministry", "title": "Washed"},
     {"type": "prayer_and_ministry", "title": "Thank God I'm Free"},
-    {"type": "mc_on_stage", "title": "Look At What The Lord Has Done - Laura MC",
+    {"type": "mc_on_stage", "title": "Look At What The Lord Has Done - Bec MC",
      "notes": "Within praise song: Recap Year"},
     {"type": "song", "title": "Reprise Thank God I'm Free"},
     {"type": "prayer_and_ministry", "title": "The Blood / Worthy Of It All"},
-    {"type": "sermon", "title": "Preach - Matt Wecker"},
+    {"type": "sermon", "title": "Preach - Dan Lee"},
 ]
 
 
@@ -37,7 +37,7 @@ YA = [
     ("Reprise - The Blood / Worthy Of It All", ["The Blood", "Worthy Of It All"]),
     ("Build My Life + Holy Forever", ["Build My Life", "Holy Forever"]),
     ("Way Maker (Reprise)", ["Way Maker"]),
-    ("Look At What The Lord Has Done - Laura MC", ["Look At What The Lord Has Done"]),
+    ("Look At What The Lord Has Done - Bec MC", ["Look At What The Lord Has Done"]),
     ("", []),
 ])
 def test_a_song_line_is_cut_down_to_its_songs(title, parts):
@@ -71,7 +71,7 @@ def test_each_line_carries_the_first_reads_guess_as_a_hint(openrouter):
     sp.plan_songs(YA, LIBRARY, "sk-or-x", "")
     asked = sent["body"]["messages"][0]["content"]
     assert "1. [prayer and ministry] Washed" in asked
-    assert "3. [mc on stage] Look At What The Lord Has Done - Laura MC — Within" in asked
+    assert "3. [mc on stage] Look At What The Lord Has Done - Bec MC — Within" in asked
 
 
 def test_no_answer_is_told_apart_from_no_songs(openrouter):

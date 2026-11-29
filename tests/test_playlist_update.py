@@ -306,7 +306,7 @@ _LIVE_NAMES = ["01_welcome", "02_worship", "03_song_1", "04_song_2",
                "09_prayer", "10_thanks_for_coming"]
 _LIVE_RUNSHEET = [_item(t) for t in [
     "Pre-service", "Welcome", "Worship", "Song 1", "Song 2",
-    "Announcements", "Offering", "Message - Ps Cathie", "Prayer Ministry",
+    "Announcements", "Offering", "Message - Ps Tane", "Prayer Ministry",
     "Close"]]
 
 
@@ -344,7 +344,7 @@ def test_numbered_media_anchors_by_name():
         "Welcome": "01_welcome", "Worship": "02_worship",
         "Song 1": "03_song_1", "Song 2": "04_song_2",
         "Announcements": "05_announcements",
-        "Message - Ps Cathie": "08_message",
+        "Message - Ps Tane": "08_message",
         "Prayer Ministry": "09_prayer"}
 
 

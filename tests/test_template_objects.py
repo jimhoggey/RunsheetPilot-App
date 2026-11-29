@@ -131,7 +131,7 @@ def test_multi_word_template_name_requires_all_its_words(objects):
 
 
 def test_multi_word_template_name_matches_when_all_words_present(objects):
-    hit = resolve_object("Preach - Beyond - Ps Cathie Green", objects)
+    hit = resolve_object("Preach - Beyond - Ps Tane Moss", objects)
     assert hit and hit["name"] == "Preach - Beyond"
 
 

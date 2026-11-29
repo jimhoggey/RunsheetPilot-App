@@ -116,7 +116,7 @@ def _cues_for(role: str, item: dict) -> list:
     """Every cue for this role, in display order.
 
     A station often needs more than one thing said about the same item: "Mics
-    on for Kiara & Annie" AND "Trailer video — audio". The clock rotates
+    on for Jules & Zoe" AND "Trailer video — audio". The clock rotates
     through these, which keeps one glanceable line while carrying more than
     one line of information.
 
