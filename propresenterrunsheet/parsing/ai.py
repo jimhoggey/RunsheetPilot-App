@@ -108,7 +108,7 @@ always ONE item, titled as written.
 - title: the row's name as the runsheet writes it. One short line: no
   time, no duration, none of the notes. People named in it stay in it. If
   the names follow the activity with nothing between them, add a colon
-  ("Games Night Amos & Ethan" becomes "Games Night: Amos & Ethan");
+  ("Games Night Rory & Zoe" becomes "Games Night: Rory & Zoe");
   otherwise change nothing.
 - start_time: the row's time exactly as written ("6:25 PM"); "" if none.
 - duration_min: the row's length in whole minutes; 0 if not given.
@@ -116,8 +116,8 @@ always ONE item, titled as written.
   every line under its title down to the next row, comments, screens and
   videos to show, lighting, who is involved, a sermon's title and
   scripture. A labelled comment after the title on the same line is notes
-  too, and only that comment: "Offering - Ps Sam Tech Team: Giving slide"
-  is titled "Offering - Ps Sam", with the notes "Tech Team: Giving slide".
+  too, and only that comment: "Offering - Ps Jo Tech Team: Giving slide"
+  is titled "Offering - Ps Jo", with the notes "Tech Team: Giving slide".
   Never the time or the duration. "" if there is nothing.
 - type: see section 4.
 
@@ -174,7 +174,7 @@ Runsheet:
         Amazing Grace
         Build My Life / Holy Forever
         Lights 30%
-    6:55 PM 5 MC Welcome Ollie & Elliot
+    6:55 PM 5 MC Welcome Leo & Amy
         - Camp promo screen
     7:00 PM 4 Great Are You Lord - Hannah
     7:04 PM 25 Preach - Ps David
@@ -187,7 +187,7 @@ Answer:
  {"type":"prayer_and_ministry","title":"Praise and Worship","start_time":"6:30 PM","duration_min":25,"notes":"Lights 30%"},
  {"type":"song","title":"Amazing Grace","start_time":"","duration_min":0,"notes":""},
  {"type":"song","title":"Build My Life / Holy Forever","start_time":"","duration_min":0,"notes":""},
- {"type":"mc_on_stage","title":"MC Welcome: Ollie & Elliot","start_time":"6:55 PM","duration_min":5,"notes":"- Camp promo screen"},
+ {"type":"mc_on_stage","title":"MC Welcome: Leo & Amy","start_time":"6:55 PM","duration_min":5,"notes":"- Camp promo screen"},
  {"type":"song","title":"Great Are You Lord - Hannah","start_time":"7:00 PM","duration_min":4,"notes":""},
  {"type":"sermon","title":"Preach - Ps David","start_time":"7:04 PM","duration_min":25,"notes":"King Jesus, John 10"},
  {"type":"prayer_and_ministry","title":"Response Time","start_time":"7:29 PM","duration_min":10,"notes":""}]}
@@ -218,7 +218,7 @@ SERVICE_MATE_CUE_ADDENDUM = (
     "AND sound; a panel discussion means several mics; a solo means one.\n"
     "Example, for an MC welcome whose notes mention a trailer video:\n"
     "  cues.screen = [\"Slide — Welcome\", \"Trailer video ready\"]\n"
-    "  cues.sound  = [\"Mics on for Kiara & Annie\", "
+    "  cues.sound  = [\"Mics on for Wren & Ari\", "
     "\"Trailer video — unmute audio\"]\n"
     "  cues.lights = [\"Spot — MCs\", \"House down for video\"]\n"
     "One cue is fine when there is only one thing to say. If you can't tell, "
@@ -255,7 +255,7 @@ LIBRARY_CONTEXT_ADDENDUM = (
     "playlist whenever a runsheet item clearly corresponds to one.\n\n"
     "For EACH runsheet item, decide whether it CLEARLY corresponds to one\n"
     "of these sections (e.g. runsheet 'Culture Moment - Generosity - Ps\n"
-    "Sarah' → section 'Culture'; runsheet 'Welcome and Connection Cards'\n"
+    "Bec' → section 'Culture'; runsheet 'Welcome and Connection Cards'\n"
     "→ section 'Welcome'). If yes, set `library_match` to the EXACT section\n"
     "name from the list below (copy-paste it). If no clear match exists,\n"
     "set `library_match` to an empty string.\n\n"

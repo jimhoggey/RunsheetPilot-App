@@ -19,6 +19,9 @@ CATALOGUE = {"data": [
     {"id": "free/one:free", "context_length": 100000,
      "pricing": {"prompt": "0", "completion": "0"},
      "supported_parameters": ["structured_outputs"]},
+    {"id": "openai/gpt-4.1", "context_length": 1000000,
+     "pricing": {"prompt": "0.000002", "completion": "0.000008"},
+     "supported_parameters": ["structured_outputs"]},
     {"id": "openai/gpt-4.1-mini", "context_length": 1000000,
      "pricing": {"prompt": "0.0000004", "completion": "0.0000016"},
      "supported_parameters": ["structured_outputs"]},
@@ -73,9 +76,10 @@ def test_recommendations_are_priced_from_the_live_catalogue():
             < by_id["anthropic/claude-haiku-4.5"]["cost_per_parse"])
 
 
-def test_the_shortlist_is_the_owners_three():
-    """GPT-4.1 mini first, Claude Haiku as the alternative, OpenRouter Auto
-    as the last resort — and a paid key falls back in that same order."""
+def test_the_shortlist_is_the_owners_four():
+    """GPT-4.1 first, GPT-4.1 mini as the cheaper pick, Claude Haiku as the
+    alternative, OpenRouter Auto as the last resort — and a paid key falls
+    back in that same order."""
     assert [r["id"] for r in m.RECOMMENDED] == list(m.PAID_DEFAULTS)
 
 
@@ -127,7 +131,7 @@ def test_the_star_moves_when_the_starred_model_is_withdrawn():
     """There is always exactly one recommendation, or the group is a
     list with nothing marked."""
     thin = {"data": [d for d in CATALOGUE["data"]
-                     if d["id"] != "openai/gpt-4.1-mini"]}
+                     if d["id"] != "openai/gpt-4.1"]}
     out = m.recommended_models(thin)
     assert sum(1 for r in out if r["starred"]) == 1
     assert out[0]["starred"] is True
@@ -255,15 +259,17 @@ def funded(monkeypatch):
 
 
 @pytest.mark.parametrize("configured", ["", "free/one:free"])
-def test_a_funded_key_turns_automatic_and_free_picks_into_gpt_4_1_mini(
+def test_a_funded_key_turns_automatic_and_free_picks_into_gpt_4_1(
         funded, configured):
     funded(True)
-    assert m.resolve_model(configured, CATALOGUE, api_key="k") == "openai/gpt-4.1-mini"
+    assert m.resolve_model(configured, CATALOGUE, api_key="k") == "openai/gpt-4.1"
 
 
-def test_haiku_then_openrouter_auto_stand_in_when_gpt_4_1_mini_is_gone(funded):
+def test_mini_haiku_then_openrouter_auto_stand_in_when_gpt_4_1_is_gone(funded):
     funded(True)
-    cat = {"data": [d for d in CATALOGUE["data"] if d["id"] != "openai/gpt-4.1-mini"]}
+    cat = {"data": [d for d in CATALOGUE["data"] if d["id"] != "openai/gpt-4.1"]}
+    assert m.resolve_model("", cat, api_key="k") == "openai/gpt-4.1-mini"
+    cat["data"] = [d for d in cat["data"] if d["id"] != "openai/gpt-4.1-mini"]
     assert m.resolve_model("", cat, api_key="k") == "anthropic/claude-haiku-4.5"
     cat["data"] = [d for d in cat["data"] if d["id"] != "anthropic/claude-haiku-4.5"]
     assert m.resolve_model("", cat, api_key="k") == "openrouter/auto"
@@ -290,7 +296,7 @@ def test_models_route_offers_only_paid_models_to_a_funded_key(client, monkeypatc
                         lambda key: {"state": "paid", "funded": True, "balance": 2.0})
     save_settings({"or_key": "k", "or_model": "free/one:free"})
     body = client.get("/api/models").get_json()
-    assert body["auto"] == "openai/gpt-4.1-mini" and body["models"] == []
+    assert body["auto"] == "openai/gpt-4.1" and body["models"] == []
     assert body["free_saved"] is True
 
 
