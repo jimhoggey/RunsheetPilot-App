@@ -203,6 +203,11 @@ def build_playlist_payload(matched: list) -> list:
         # so the volunteer notices and adds it by hand.
         items.append(_action_needed(p) if song and not found
                      else _coloured_header_for(p))
+        # The song, then a medley's other songs in the order sung
+        # ("The Blood / Worthy Of It All" is two .pro files on one line).
+        sung = ([_presentation(found)] + [_presentation(a) for a in found.get("also") or []
+                                          if isinstance(a, dict) and a.get("uuid")]
+                if found else [])
 
         # Section expansion — the template section's or the bin's items
         # under the runsheet's own header (so "Culture: Jamie and Alex —
@@ -213,18 +218,18 @@ def build_playlist_payload(matched: list) -> list:
                 and lib.get("header")
                 and isinstance(lib.get("items"), list)):
             entries = [_echo(ti) for ti in lib["items"] if isinstance(ti, dict)]
-            if found:
+            if sung:
                 lead = next((k for k, ti in enumerate(lib["items"])
                              if not (isinstance(ti, dict)
                                      and ti.get("job") == "start")),
                             len(lib["items"]))
-                entries.insert(lead, _presentation(found))
+                entries[lead:lead] = sung
             items.extend(entries)
         elif isinstance(lib, dict) and lib.get("uuid"):
             # Single-presentation reuse (legacy shape).
             items.append(_presentation(lib))
-        elif found:
-            items.append(_presentation(found))
+        else:
+            items.extend(sung)
     return items
 
 

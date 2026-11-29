@@ -18,7 +18,7 @@ has already allowed.
 | 5 | **Lighting** | The runsheet, then AI (call 2) | The runsheet's own levels stand; a saved lighting guide fills only the lines it left blank. | No level for that line. | Edit the guide. Lighting goes to Service Mate only. |
 | 6 | **Which media folders** | You, else AI (call 3) | The folders saved for the matched template are final (Settings → Service folders); then folders saved for a service by name; otherwise the AI picks, and never sees folders named for another service. | Folders whose name names this service; else none, and the folder line says so. | Settings → Service folders, or the folder picker under Step 1. |
 | 7 | **Which file under which line** | AI (call 4) and rules, by folder job | See "Folder jobs" below. Your note on a folder ("one-off events and ones we run for a while") is passed to the AI. | Announcements still all go in; the folder line lists anything left over. | Each folder's job and note in Settings → Service folders. |
-| 8 | **Which song file** | Rule | The closest song name in your ProPresenter library, at least 55% alike. | Red ⚠ ACTION NEEDED header, and a Pick button. | Pick, the match slider, Re-match. |
+| 8 | **Which lines are songs, and which song files** | AI (call 5), checked by rules | Code shortlists the library songs that look like each line (a few names, never the whole library). The AI decides which lines are sung and which file each is; a medley ("Song A / Song B") is two. Rules: a line marked MC or host is never a song; a "Reprise" line whose song is exactly in the library is that song. | Each part of a song line matched by name, at least 55% alike; else a red ⚠ ACTION NEEDED header and a Pick button. | Pick, the match slider, Re-match (reuses the AI's answer, no new call). |
 | 9 | **Headers** | Rule | Every line gets a header, "Title — time (N min)", coloured by kind, with its song and screens underneath. | — | Edit titles in the table before Create. |
 | 10 | **Timers** | Rule | A countdown timer for every line except songs and scripture, or only the key parts if you set that. | — | The timer checkboxes. |
 
@@ -66,11 +66,12 @@ still get screens from its title and the template.
 
 ## AI calls in one runsheet
 
-Up to four, all while the runsheet is read; none at Create:
+Up to five, all while the runsheet is read; none at Create or Re-match:
 
 1. Read the runsheet (always).
 2. Lighting guide (only when one is saved).
 3. Media folders (only when none are saved for this service).
 4. Media placement (only when there are files to place).
+5. Song check (only when the song library is loaded).
 
 Every call goes only to AI providers that keep nothing.

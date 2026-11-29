@@ -12,6 +12,10 @@
 
 // ─── 1. Globals + UI helpers ──────────────────────────────────────────────
 let libraryItems = [];
+// The library load in flight. Matching waits for it: started on upload and
+// still loading when the parse came back, it used to leave matching with no
+// songs, so a second run found songs the first one missed.
+let _libraryLoad = Promise.resolve();
 let matchedItems = [];
 let uploadedFile = null;
 // The template verdict from the last parse. Resolved ONCE, server-side,
@@ -1704,11 +1708,12 @@ function setLibraryFooter(count, source) {
   }
 }
 
-async function loadLibraryAuto() {
+function loadLibraryAuto() { return (_libraryLoad = _loadLibrary()); }
+
+async function _loadLibrary() {
   // Silent — no status-bar spinner, just the sidebar footer + the in-modal
-  // lib-status line if Settings happens to be open. mode reflects the
-  // operator's current radio preference. The server only scans the saved
-  // library folder, so a just-typed one is saved first.
+  // lib-status line if Settings happens to be open. The server only scans
+  // the saved library folder, so a just-typed one is saved first.
   try {
     await flushSettings();
     const qs = new URLSearchParams({
@@ -2291,6 +2296,7 @@ async function parseRunsheet() {
     // case in a different shape, which left matchedItems undefined and
     // every matching-off parse failing. Build the plain rows here instead.
     const threshold = parseInt(document.getElementById('threshold').value) / 100;
+    if (matchingOn()) await _libraryLoad;   // never match against a half-loaded library
     const matchRes = matchingOn()
       ? await fetch('/api/match', {
           method:'POST', headers:{'Content-Type':'application/json'},
@@ -2413,7 +2419,9 @@ function renderResults() {
       ? lm.items.filter(e => e && (e.from_bin || lm.from_bin)).length : 0;
     if (p.type === 'song') {
       if (m) {
-        matchCell  = `<span class="match-ok">${escapeHtml(m.name)}</span>` +
+        // A medley's songs all show: "The Blood + Worthy Of It All".
+        const sung = [m, ...(Array.isArray(m.also) ? m.also : [])].map(s => escapeHtml(s.name || ''));
+        matchCell  = `<span class="match-ok">${sung.join(' + ')}</span>` +
           (fromBin ? ` <span class="match-ok">+ 📁 ${fromBin}</span>` : '');
         scoreCell  = `<span class="score">${Math.round(conf*100)}%</span>`;
         matched++;
