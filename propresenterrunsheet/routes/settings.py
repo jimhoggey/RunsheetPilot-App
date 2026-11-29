@@ -20,7 +20,7 @@ from ..parsing.models import (
 )
 from ..propresenter.media_bin import fetch_media_bin
 from ..propresenter.media_match import (
-    JOBS, bin_folders, folder_job, tokens as service_words,
+    JOBS, bin_folders, folder_job, recommended_folders, tokens as service_words,
 )
 from ..propresenter.net import pp_base, pp_id
 from ..propresenter.paths import find_library_dirs, find_pp_root
@@ -307,24 +307,30 @@ def post_media_folders():
 @bp.route("/api/service_folders", methods=["GET"])
 def get_service_folders():
     """Everything Settings → Service folders shows: each template in
-    ProPresenter, the rows saved for templates and services, and the
-    Media bin's folders to choose from, each with the job its name
-    suggests. ProPresenter not answering still returns the saved rows,
-    with `pp_ok` false, so the section can say so instead of going blank.
+    ProPresenter with the folders whose names look like its service
+    (`suggested`, a one-click start), the rows saved for templates and
+    services, and the Media bin's folders to choose from, each with the
+    job its name suggests. ProPresenter not answering still returns the
+    saved rows, with `pp_ok` false, so the section can say so instead of
+    going blank.
     """
     settings = load_settings()
     rows = [r for r in settings.get("media_folders_by_service") or []
             if isinstance(r, dict)]
-    playlists, folders = [], []
+    playlists, bin_items = [], []
     try:
         base = pp_base(settings.get("pp_host"), settings.get("pp_port"))
         playlists = fetch_pp_playlists(base)       # [] when PP doesn't answer
-        folders = [{**f, "job": folder_job(f["name"])}
-                   for f in bin_folders(fetch_media_bin(base))]
+        bin_items = fetch_media_bin(base)
     except Exception:
         log.info("Service folders: ProPresenter didn't answer", exc_info=True)
-    templates = [{"uuid": p["uuid"], "name": p.get("name", "")}
-                 for p in template_candidates(playlists) if p.get("uuid")]
+    folders = [{**f, "job": folder_job(f["name"])} for f in bin_folders(bin_items)]
+    named = [p for p in template_candidates(playlists) if p.get("uuid")]
+    names = [p.get("name", "") for p in named]
+    templates = [{"uuid": p["uuid"], "name": p.get("name", ""),
+                  "suggested": recommended_folders(bin_items, p.get("name", ""),
+                                                   rows, names)[:6]}
+                 for p in named]
     # No playlists and no folders at all is ProPresenter not answering, not
     # a ProPresenter with nothing in it.
     return jsonify({"pp_ok": bool(playlists or folders), "templates": templates,

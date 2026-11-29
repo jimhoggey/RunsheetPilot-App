@@ -125,6 +125,8 @@ def test_settings_lists_the_templates_their_rows_and_every_folder(client, pp):
     assert got["pp_ok"] is True
     assert [t["name"] for t in got["templates"]] == ["Sunday Morning Library",
                                                     "Youth Service - Template"]
+    assert [t["suggested"] for t in got["templates"]] == [["Sunday media"], []], \
+        "a one-click start: folders whose names look like the template's service"
     assert {"name": "Pre-service loop", "count": 1, "job": "start"} in got["bin_folders"]
     assert [r["match"] for r in got["rows"]] == ["Sunday Morning Library", "Sunday"]
 
