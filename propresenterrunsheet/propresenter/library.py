@@ -118,8 +118,9 @@ def song_candidates(items: list, library: list, per_part: int = 3,
     runsheet lines: for each part of each line, the few closest names that
     look alike at all. Code only narrows here — which line is a song, and
     which file it is, is the model's call (parsing/song_plan.py)."""
-    names = [(_norm(x.get("name", "")), x) for x in library or []
-             if isinstance(x, dict) and x.get("uuid") and x.get("name")]
+    # The library arrives in the request body: only real entries count.
+    names = [(_norm(x["name"]), x) for x in library or []
+             if isinstance(x, dict) and x.get("uuid") and isinstance(x.get("name"), str)]
     out, seen = [], set()
     for it in items or []:
         title = it.get("title") if isinstance(it, dict) else ""
