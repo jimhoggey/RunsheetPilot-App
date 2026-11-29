@@ -79,10 +79,26 @@ def resolve_library_name(name: str, items: list):
 
 
 # How a runsheet writes a song line around the song itself: "Reprise - X",
-# "X (Reprise)", "X - Laura MC", "X / Y" for a medley.
-_REPRISE = re.compile(r"^\s*reprise\b[\s:–—-]*|\s*\(\s*reprise\s*\)\s*$", re.I)
-_TRAILER = re.compile(r"\s+[–—-]\s+[^–—-]*$")
-_MEDLEY = re.compile(r"\s*(?:/|\+|\|)\s*")
+# "X (Reprise)", "X - Laura MC", "X / Y" for a medley. Titles arrive from
+# the request, so spaces are collapsed and the length capped before any
+# pattern sees them, and every pattern is linear (CodeQL #199-#202: the
+# first version's `\s*…\s*$` shapes were polynomial on runs of spaces).
+_REPRISE_END = re.compile(r"\( ?reprise ?\)$", re.I)
+_MEDLEY = re.compile(r" ?[/+|] ?")
+_DASHES = (" - ", " – ", " — ")
+
+
+def _without_reprise(s: str) -> str:
+    low = s.lower()
+    if low.startswith("reprise") and not low[7:8].isalnum():
+        return s[7:].lstrip(" :-–—")
+    return _REPRISE_END.sub("", s).rstrip()
+
+
+def _without_trailer(s: str) -> str:
+    """Everything before the last " - ", when something is before it."""
+    cut = max(s.rfind(d) for d in _DASHES)
+    return s[:cut].rstrip() if cut > 0 else s
 
 
 def song_parts(title: str) -> list:
@@ -91,12 +107,11 @@ def song_parts(title: str) -> list:
     "Look At What The Lord Has Done - Laura MC" → ["Look At What The Lord
     Has Done"]. Only the last " - …" is dropped, and only when something is
     left, so "It Is Well - Live" loses "Live" but "Hallelujah" stays."""
-    text = _REPRISE.sub("", (title or "").strip())
+    text = _without_reprise(" ".join(str(title or "").split())[:200])
     parts = []
     for part in _MEDLEY.split(text):
-        part = _REPRISE.sub("", part).strip()
-        shorter = _TRAILER.sub("", part).strip()
-        parts.append(shorter if shorter else part)
+        part = _without_reprise(part.strip())
+        parts.append(_without_trailer(part) or part)
     return [p for p in parts if p][:4]
 
 
