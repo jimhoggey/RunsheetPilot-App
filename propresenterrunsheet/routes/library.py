@@ -12,6 +12,7 @@ from flask import Blueprint, jsonify, request
 
 from ..logging_setup import log_safe
 from ..propresenter.library import scan_library
+from ..propresenter.net import pp_base, pp_id
 from ..settings import load_settings
 
 
@@ -19,14 +20,27 @@ bp = Blueprint("library", __name__)
 log = logging.getLogger("pp_runsheet")
 
 
+def _library_ids(libs) -> list:
+    """The ids /v1/libraries lists, whichever shape this PP answers in."""
+    if isinstance(libs, dict):
+        libs = [v if isinstance(v, dict) else {"uuid": k}
+                for k, v in libs.items()]
+    out = []
+    for lib in libs if isinstance(libs, list) else []:
+        lid = lib.get("uuid") or lib.get("name") if isinstance(lib, dict) else None
+        try:
+            out.append(pp_id(lid))      # it goes into a URL path
+        except ValueError:
+            continue
+    return list(dict.fromkeys(out))[:20]
+
+
 def _fetch_library_via_api(host: str, port: str):
-    """Used by /api/library/auto. Returns the
-    library items list on success, None when PP is unreachable, or
-    raises for unexpected errors. Picks the FIRST library returned by
-    /v1/libraries — operators with multiple libraries can still point
-    Settings at a specific library folder and choose disk mode."""
+    """Used by /api/library/auto. Every library's items, merged (a song
+    in a church's second library used to be invisible: only the first was
+    read), or None when PP is unreachable. A library that fails to load
+    is skipped; the others still count."""
     import requests as req
-    from ..propresenter.net import pp_base
     # Built OUTSIDE the try: host/port can come from the request, so an
     # unvalidated URL here would be an SSRF sink. pp_base validates and pins to the
     # vetted address, and UnreachableHost propagates to the app-level
@@ -35,21 +49,28 @@ def _fetch_library_via_api(host: str, port: str):
     try:
         r = req.get(f"{base}/v1/libraries", timeout=6)
         r.raise_for_status()
-        libs = r.json()
-        if isinstance(libs, dict):
-            lib_id = next(iter(libs))
-            v = libs[lib_id]
-            lib_id = v.get("uuid") or v.get("name") or lib_id
-        else:
-            lib_id = libs[0].get("uuid") or libs[0].get("name")
-        r2 = req.get(f"{base}/v1/library/{lib_id}", timeout=12)
-        r2.raise_for_status()
-        return r2.json().get("items", [])
+        ids = _library_ids(r.json())
     except req.exceptions.ConnectionError:
         return None
     except Exception:
         log.exception("Library API fetch failed")
         return None
+    items, seen = [], set()
+    for lid in ids:
+        try:
+            r2 = req.get(f"{base}/v1/library/{lid}", timeout=12)
+            r2.raise_for_status()
+            got = r2.json().get("items", [])
+        except Exception:
+            log.warning("Library %s didn't load; the others still count",
+                        log_safe(lid, 60))
+            continue
+        for it in got if isinstance(got, list) else []:
+            key = it.get("uuid") if isinstance(it, dict) else None
+            if key and key not in seen:
+                seen.add(key)
+                items.append(it)
+    return items
 
 
 @bp.route("/api/library/auto", methods=["GET"])

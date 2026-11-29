@@ -32,6 +32,7 @@ from ..parsing.models import (
 from ..parsing.folder_plan import plan_folders
 from ..parsing.lighting_plan import plan_lighting
 from ..parsing.media_plan import plan_media
+from ..parsing.song_plan import plan_songs
 from ..parsing.openrouter import Stopped, chat
 from ..propresenter.media_bin import fetch_media_bin
 from ..propresenter.media_match import (
@@ -46,7 +47,9 @@ from ..parsing.ocr import (
 from ..parsing.pdf import extract_pdf_text, pdf_text_or_images, render_pdf_pages
 from ..parsing.timed_rows import _norm_time, rescue_missing_rows, service_header
 from .. import stats
-from ..propresenter.library import fuzzy_match
+from ..propresenter.library import (
+    _norm, match_song, resolve_library_name, song_candidates, song_parts,
+)
 from ..propresenter.net import UnreachableHost, pp_base
 from ..propresenter.templates import (
     auto_detect_template_uuid, fetch_pp_playlist_items, fetch_pp_playlists,
@@ -1422,6 +1425,57 @@ def api_parse_cancel():
     return jsonify({"ok": stop is not None})
 
 
+# A line its title says someone is speaking on: never a song, whatever the
+# model says. "Look At What The Lord Has Done - Laura MC" is an MC recap
+# between songs (owner, 29 Nov 2026), and live the model still took it for
+# the song of that name because its notes said "Within praise song".
+_SPEAKER = re.compile(r"\b(?:MC|M\.C\.|emcee|host)\b", re.I)
+_REPRISE_WORD = re.compile(r"\breprise\b", re.I)
+
+
+def _plan_songs_into(parsed: list, library: list) -> None:
+    """Ask which lines are sung songs and which library file(s) each is
+    (parsing/song_plan.py), and write the answer onto the lines: type
+    "song", and `songs`, the files' names, in the order sung.
+
+    A line the model calls a song keeps only the bin's media, never a
+    template's slides — the rule every song already follows (a template's
+    "Worship" section is often last week's songs). A sermon or an
+    announcement is never turned into a song. When the model doesn't
+    answer nothing changes, and the title match still runs."""
+    settings = load_settings()
+    or_key = str(settings.get("or_key") or "").strip()
+    offered = song_candidates(parsed, library)
+    plan = (plan_songs(parsed, offered, or_key, str(settings.get("or_model") or ""))
+            if offered and or_key else {})
+    if plan is None:
+        log.warning("Song check unanswered; matching song titles by name")
+        return
+    # A reprise names its song outright, so code doesn't wait on the model
+    # for it: live, "Hallelujah Here Below (Reprise)" was left out in two
+    # runs of three. Only when every part is EXACTLY a library song's name.
+    exact = {_norm(x.get("name", "")): n for n, x in enumerate(offered)}
+    for i, it in enumerate(parsed):
+        title = str(it.get("title") or "") if isinstance(it, dict) else ""
+        if i in plan or not _REPRISE_WORD.search(title):
+            continue
+        nums = [exact.get(_norm(p)) for p in song_parts(title)]
+        if nums and None not in nums:
+            plan[i] = nums
+    for i, nums in plan.items():
+        it = parsed[i]
+        if (not isinstance(it, dict) or it.get("type") in ("sermon", "announcement")
+                or _SPEAKER.search(str(it.get("title") or ""))):
+            continue
+        if it.get("type") != "song":
+            kept = bin_entries(it.get("library_match"))
+            it["library_match"] = with_bin({**it, "library_match": None}, kept) if kept else None
+        it["type"] = "song"
+        it["songs"] = [offered[n]["name"] for n in nums]
+    log.info("Song check: %d line(s) are songs, from %d offered file(s)",
+             len(plan), len(offered))
+
+
 @bp.route("/api/match", methods=["POST"])
 def api_match():
     body = request.get_json(silent=True) or {}
@@ -1496,6 +1550,10 @@ def api_match():
                  len(parsed))
         stats.track("rematch_used", linked=n, items=len(parsed))
 
+    library = [x for x in library if isinstance(x, dict)] if isinstance(library, list) else []
+    if library and not body.get("rematch_template"):
+        _plan_songs_into(parsed, library)
+
     results = []
     for item in parsed:
         # Priority 1: the parse step already linked this item to a template
@@ -1509,13 +1567,24 @@ def api_match():
                 and lib.get("items") is not None and item.get("type") != "song"):
             results.append({"parsed": item, "match": lib, "confidence": 1.0})
             continue
-        # Priority 2: song-only fuzzy match against whatever library the UI
-        # sent in this request. Always for a song, even one with media from
-        # the bin: that media plays after the song, never instead of it.
+        # Priority 2: a song's file(s) — the ones the song check chose
+        # (`songs`, kept on the line so Re-match costs nothing), else each
+        # part of the title matched by name against the library the UI
+        # sent. Always for a song, even one with media from the bin: that
+        # media plays after the song, never instead of it. A medley's other
+        # songs ride on the match as `also`.
+        match, also, conf = None, [], 0.0
         if item.get("type") == "song" and library:
-            match, conf = fuzzy_match(item.get("title", ""), library, threshold)
-        else:
-            match, conf = None, 0.0
+            named = [resolve_library_name(n, library)
+                     for n in item.get("songs") or [] if isinstance(n, str)]
+            named = [x for x in named if x]
+            if named:
+                match, also, conf = named[0], named[1:], 1.0
+            else:
+                match, also, conf = match_song(item.get("title", ""), library, threshold)
+        if match and also:
+            match = {**match, "also": [{k: a.get(k) for k in ("uuid", "name", "index")}
+                                       for a in also]}
         results.append({"parsed": item, "match": match,
                         "confidence": round(conf, 3)})
 

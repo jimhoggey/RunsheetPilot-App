@@ -47,9 +47,11 @@ def _rows(label_of, rows: list) -> str:
 def _item_row(it: dict) -> str:
     """The title, and the tech note when there is one. The note is where
     a line says what it actually wants on screen — "promo Summit" lives
-    there far more often than in the title."""
+    there far more often than in the title, and a recap line can name
+    three screens in one long note: cut at 120 characters, "YA Baptism
+    Data Screen" never reached the model (29 Nov 2026)."""
     title = (it.get("title") or "").strip()
-    note = " ".join((it.get("notes") or "").split())[:120]
+    note = " ".join((it.get("notes") or "").split())[:400]
     return f"{title} — {note}" if note else title
 
 
