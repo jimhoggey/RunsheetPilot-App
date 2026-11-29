@@ -1075,10 +1075,13 @@ function _renderFolderVerdict() {
     && matchedItems.length && (m.bin_folders || []).length && lines[m.source];
   if (!show) { _setBanner(el, ''); return; }
   const [glyph, msg] = lines[m.source];
+  // Saved folders can be changed; the AI's or the names' pick isn't saved
+  // yet, and the button says so.
+  const action = {chosen: 'Change', none: 'Pick folders'}[m.source] || 'Check & save';
   _setBanner(el,
     `<button type="button" class="notice notice-info template-banner" ` +
     `onclick="openFolderPicker()"><span><span aria-hidden="true">${glyph}</span> ${msg}</span>` +
-    `<span class="template-banner-action">${m.source === 'none' ? 'Pick folders' : 'Change'} ›</span></button>` +
+    `<span class="template-banner-action">${action} ›</span></button>` +
     _folderWarnings(m));
 }
 
@@ -1967,7 +1970,8 @@ function _renderServiceFolders() {
     'listed. Open ProPresenter, then open Settings again.'));
   const known = new Set((_svc.templates || []).map(t => t.uuid));
   const cards = [
-    ...(_svc.templates || []).map(t => ({name: t.name, template: t.uuid})),
+    ...(_svc.templates || []).map(t => ({name: t.name, template: t.uuid,
+                                         suggested: t.suggested || []})),
     // Saved for a template ProPresenter no longer has, or for a service
     // with no template (Summit, saved from the picker under Step 1).
     ...(_svc.rows || []).filter(r => !r.template || !known.has(r.template))
@@ -1985,11 +1989,32 @@ function _svcCard(c) {
   const state = {folders: [...(row.folders || [])], jobs: {...(row.jobs || {})},
                  notes: {...(row.notes || {})}};
   const card = _el('div', 'svc-card');
+  const status = _el('p', 'svc-status');
   const list = _el('div', 'svc-folders');
   const render = () => {
+    const n = state.folders.filter(Boolean).length;
+    status.textContent = n
+      ? `${n} folder${n === 1 ? '' : 's'} — used for every runsheet that matches ` +
+        (c.template ? 'this template.' : `“${c.name}”.`)
+      : 'Not set up yet — the AI guesses the folders for each runsheet.';
+    status.classList.toggle('svc-status-unset', !n);
     list.replaceChildren(...state.folders.map((_, i) => _svcFolderRow(c, state, i, render)));
-    if (!state.folders.length) list.append(_el('p', 'settings-hint',
-      'No folders yet, so the AI chooses them for each runsheet.'));
+    // A one-click start: the folders whose names look like this service.
+    const ideas = (c.suggested || []).filter(f => !state.folders.includes(f));
+    if (!n && ideas.length) {
+      const tip = _el('div', 'svc-suggest');
+      const use = _el('button', 'btn btn-dim btn-sm', 'Add these');
+      use.type = 'button';
+      use.onclick = () => {
+        state.folders = [...ideas];
+        for (const f of ideas) state.jobs[f] = _svcGuess(f);
+        render();
+        list.querySelector('select')?.focus();
+        _saveServiceFolders(c, state);
+      };
+      tip.append(_el('span', '', `Looks like ${c.name}: ${ideas.join(', ')}`), use);
+      list.append(tip);
+    }
   };
   const add = _el('button', 'btn btn-dim btn-sm', '+ Add a folder');
   add.type = 'button';
@@ -1999,13 +2024,19 @@ function _svcCard(c) {
     list.querySelector('.svc-folder:last-child select')?.focus();
   };
   render();
-  card.append(_el('div', 'svc-head', c.name), list, add);
+  card.append(_el('div', 'svc-head', c.name), status, list, add);
   return card;
+}
+
+// The job a folder's name suggests, worked out by the server's one rule.
+function _svcGuess(name) {
+  const job = ((_svc.bin_folders || []).find(f => f.name === name) || {}).job;
+  return _jobLabel(job) ? job : 'pick';
 }
 
 function _svcFolderRow(c, state, i, render) {
   const name = state.folders[i];
-  const guess = n => ((_svc.bin_folders || []).find(f => f.name === n) || {}).job || 'pick';
+  const guess = _svcGuess;
   const row = _el('div', 'svc-folder');
   const pick = _el('select', 'svc-pick');
   pick.setAttribute('aria-label', `Folder ${i + 1} for ${c.name}`);

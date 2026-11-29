@@ -1641,7 +1641,15 @@ body { animation: page-in .4s ease both; }
   padding: var(--s-3);
   margin-top: var(--s-3);
 }
-.svc-head { font-weight: 700; font-size: 0.86rem; margin-bottom: var(--s-2); overflow-wrap: anywhere; }
+.svc-head { font-weight: 700; font-size: 0.86rem; overflow-wrap: anywhere; }
+.svc-status { margin: 2px 0 var(--s-2); font-size: 0.78rem; color: var(--muted); }
+.svc-status-unset { color: var(--org); }
+.svc-suggest {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
+  margin-bottom: var(--s-2); font-size: 0.8rem; overflow-wrap: anywhere;
+}
+.svc-jobs { margin: var(--s-2) 0 0; padding-left: 1.2em; font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.svc-jobs strong { color: var(--text); font-weight: 600; }
 .svc-folder { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-bottom: var(--s-2); }
 .svc-folder .svc-pick { flex: 1 1 12rem; min-width: 0; margin: 0; }
 .svc-folder .svc-note { flex: 2 1 14rem; min-width: 0; margin: 0; }
