@@ -17,7 +17,29 @@ python3 .claude/skills/prompt-eval/bench.py --pdf 26_Jul_2026.pdf
 Reads the key from the app's own settings. Sample PDFs live in the repo
 root and are gitignored, so run it on a machine that has them.
 
-## What it measures, and why those two things
+## Is the answer right? `eval.py`
+
+`bench.py` asks whether rows came back; `eval.py` asks whether the read is
+*correct*, against runsheets whose answers are written down.
+
+```bash
+python3 .claude/skills/prompt-eval/eval.py --baseline origin/main   # old vs new, 3 runs
+python3 .claude/skills/prompt-eval/eval.py --models openai/gpt-4.1 --runs 2 --only youth
+```
+
+- **Cases** are `cases/*.json` (synthetic layouts, committed) and
+  `cases/local/*.json` (real runsheets, gitignored: people's names). Each
+  lists every line, the types that count as right, words its notes must
+  keep, and the songs to be split out of a row's notes.
+- **rows / types / songs / notes** are right ÷ expected, summed over the
+  runs. **false** counts lines wrongly typed `song`; **extra** counts
+  items that are no line of the runsheet (a heading, a footer song).
+- Requests go out exactly as the app sends them, so the privacy rule
+  (`data_collection: deny`) applies.
+- Add a case for every runsheet that breaks the prompt, then fix the
+  principle it breaks rather than adding a rule for that runsheet.
+
+## What `bench.py` measures, and why those two things
 
 - **rows** — timed rows recovered ÷ timed rows actually in the PDF.
   The failure that matters: on 14 Aug 2026 a model dropped three

@@ -13,7 +13,7 @@ from typing import Optional
 
 
 # The fixed list of runsheet item types. The model is TOLD to use exactly
-# these (see the TYPES section of DEFAULT_PROMPT), but prompt wording is
+# these (see the TYPE section of DEFAULT_PROMPT), but prompt wording is
 # not enforcement — a live parse once came back with the literal type
 # "worship and ministry time" (the whole item title), which broke the tag
 # colours and the Service Mate cue lookup. canonicalize_item_type() is the
@@ -59,240 +59,138 @@ def canonicalize_item_type(t) -> str:
 
 
 # Fed to the model with `{RUNSHEET}` replaced by the extracted PDF text.
+#
+# Kept short on purpose, and built on one rule per question rather than a
+# rule per runsheet that once went wrong (the old one had grown rules that
+# fought: "never a song when a person is named" against songs written with
+# their leader's name). When a runsheet breaks it, fix the principle it
+# breaks; check any change with .claude/skills/prompt-eval/eval.py.
+#   • what is an item — every row of the schedule, nothing else (section 1)
+#   • the one way a row gives more than one item — songs in its notes (2)
+#   • what the type is — the title decides, first fit in a fixed order (4)
+# It only needs a best guess at which lines are songs: the song check
+# (parsing/song_plan.py) sees the church's library and makes the final call.
 DEFAULT_PROMPT = """\
-You are analysing a church service runsheet (order of service).
+You are reading a church service runsheet (order of service). The operator
+builds the service's ProPresenter playlist from your answer, so it must
+hold every part of the service, in order. Runsheets differ from church to
+church (tables, plain lists, screenshots); these rules cover all of them.
 
-## RULE 1 — EVERY LINE THAT STARTS WITH A TIME IS AN ITEM. NO EXCEPTIONS.
-Work through the runsheet line by line. Whenever a line BEGINS with a
-time of day ("5:00 PM", "9:30 AM", "19:40"), that line is a service item
-and MUST appear in your output — including the setup and prep rows
-before doors open:
+## 1. ITEMS: one per row of the schedule
+A row is a line that starts with a time of day ("5:00 PM", "19:40"). If
+the runsheet has no times of day at all, a row is instead a line that
+carries a duration ("Welcome 10 min"); a total is not a row.
+- Every row becomes exactly one item, in the runsheet's order. Nothing
+  disqualifies a row: not that it comes before the service starts (setup,
+  team prayer, arrival), not that it is short, not that only names sit
+  under it.
+- Lines under a row with no time of their own are that row's notes, all
+  of them. Only a short heading that names the next group of rows
+  ("Welcome and Next Steps") is neither a note nor an item.
+- Anything outside the rows is not an item, never adds one, and is no
+  row's notes: a roster of who is serving above the first row; rehearsal
+  times, upcoming dates or the week's song list below the last.
 
-    5:00 PM  30  Team Setup + Band practice     ← item
-    5:30 PM  30  Team prayer + Meeting          ← item
-    6:00 PM  25  Youth Arrival + Hangout        ← item
+## 2. SONGS LISTED INSIDE A ROW: the only time a row gives extra items
+Songs that have their own rows are already items; add nothing for them.
+Other runsheets put the songs in the notes of a worship row: a list of
+song titles under it, one per line or separated by commas, with or
+without a "Songs:" or "Song:" label. Short lines under a worship row that
+read as titles ARE that list. Then output the row itself, followed by one
+`song` item for each title, in order: the title as written, start_time "",
+duration_min 0. Those titles move out of the row's notes and into their
+own items; a title in neither place is a song missing from the service.
+A row whose notes name no songs gives no song items.
+Songs joined by a slash ("Song A / Song B") are a medley sung as one:
+always ONE item, titled as written.
 
-Nothing about a timed row can disqualify it: not that it happens before
-the service "properly" starts, not that it looks like preparation, not
-that it is short, and NOT that the lines underneath it are a list of
-volunteer names. The operator runs ProPresenter sections and countdown
-timers off every timed row, so a dropped row is a hole in the service.
+## 3. FIELDS
+- title: the row's name as the runsheet writes it. One short line: no
+  time, no duration, none of the notes. People named in it stay in it. If
+  the names follow the activity with nothing between them, add a colon
+  ("Games Night Amos & Ethan" becomes "Games Night: Amos & Ethan");
+  otherwise change nothing.
+- start_time: the row's time exactly as written ("6:25 PM"); "" if none.
+- duration_min: the row's length in whole minutes; 0 if not given.
+- notes: everything else written in the row, in the runsheet's own words:
+  every line under its title down to the next row, comments, screens and
+  videos to show, lighting, who is involved, a sermon's title and
+  scripture. A labelled comment after the title on the same line is notes
+  too, and only that comment: "Offering - Ps Sam Tech Team: Giving slide"
+  is titled "Offering - Ps Sam", with the notes "Tech Team: Giving slide".
+  Never the time or the duration. "" if there is nothing.
+- type: see section 4.
 
-## NO TIMES ANYWHERE? Then every line with a duration is an item.
-Some runsheets give no time of day at all, only how long each part runs:
+## 4. TYPE: exactly one of
+## mc_on_stage, sermon, announcement, song, prayer_and_ministry, other
+The TITLE decides the type, by what it says is happening. The notes and
+people's names never change it. Go down this list and take the first
+that fits:
+1. mc_on_stage: the title marks a host or MC speaking: "MC", "Host", a
+   welcome (with or without connection cards), a close or wrap up,
+   landing worship, a recap, an interview, a testimony, a culture moment
+   or culture spot. Also when the rest of the title could be a song's
+   name: "Way Maker - Dan MC" is Dan speaking.
+2. sermon: the preach, message, sermon or talk.
+3. announcement: telling the congregation what is on: notices,
+   announcements, upcoming dates, celebrations, next steps, and kids or
+   youth being sent out to their own programme ("Kids Out"). Never a
+   reading or a prayer.
+4. song: the title holds a specific song's own name. It reads as a lyric
+   or a phrase, not as a description of what happens. Still a song with
+   "Reprise", "Song:" or "Hymn:" in front of the name, as a medley, or
+   with its leader's name after it ("Reprise Way Maker", "Way Maker -
+   Hannah"). "Reprise Song" and "Response Song" hold no song's name, so
+   they are 5, not this.
+5. prayer_and_ministry: a time of prayer, response, ministry or altar
+   call, and a reading joined with prayer ("Scripture Reading and
+   Prayer"); also a worship slot that names no song: "Worship", "Praise
+   and Worship", "Response Song", "Reprise Song".
+6. other: everything else: setup, arrival, countdowns and timers, going
+   live, videos, games, offering, scripture readings, meals, pack down.
+Never invent a type, and never use the title as the type.
 
-    Welcome 10 min                              ← item
-    Worship 30 min                              ← item
-    Total 69 min                                ← NOT an item (a total)
-
-On such a runsheet, every line that carries a duration is a service item,
-in order — except a total. Never answer with no items because nothing
-starts with a time.
-
-## LINES WITHOUT A TIME — that is where the skipping happens
-The skip rules below apply ONLY to lines that do NOT begin with a time.
-They can never remove a timed row, or a duration line on a runsheet
-with no times.
-
-  • A "rostering" block of bare name lines with no time and no duration
-    ("Pre Service Prayer: Taylor, Jordan", "Worship Leader: Rivera, Sam",
-    "Welcome & Carpark: Rachel & Sarah") is credits — ignore those LINES.
-    ⚠ If such lines sit directly under a timed row, they are that row's
-    notes and the ROW itself still counts. Skip the credit lines, keep
-    the row.
-  • A footer AFTER the last timed row (rehearsal times, song lists for
-    other weeks, tech notes, upcoming dates) — ignore it.
-
-## BEFORE YOU ANSWER — count check
-Count the lines in the runsheet that begin with a time of day — or, on a
-runsheet with no times, the duration lines that aren't a total. Your
-`items` must contain at least that many entries (more is fine when songs
-are split out of a section's notes — see below). If you have fewer, you
-have dropped a row: go back and add it.
-
-## RETURN FORMAT — JSON object only, no markdown:
-
-{
-  "service_name": "<short name combining the service title and date,
-                    e.g. 'Sunday Service — 3 May 2026'>",
-  "service_type": "<WHICH KIND of service this is, 1-3 words, NO date —
-                    e.g. 'Youth', 'Young Adults', 'Sunday Morning',
-                    'Wednesday Prayer', 'Kids'. Read it off the TITLE AT
-                    THE TOP of the runsheet, which names the service; use
-                    that wording. Do not infer the service from the items
-                    underneath — a young adults runsheet can be full of
-                    rows that would suit any service, and youth and young
-                    adults are DIFFERENT services that must never collapse
-                    into each other. This decides which of the operator's
-                    ProPresenter template playlists gets reused, and the
-                    wrong answer pre-loads the wrong media. Empty string
-                    if the runsheet genuinely never says.>",
-  "items": [
-    {"type":         "<see TYPES below>",
-     "title":        "...",
-     "start_time":   "<time of day exactly as the runsheet writes it,
-                       e.g. '6:25 PM'. Empty string if the row has none>",
-     "notes":        "...",
-     "duration_min": <integer minutes, or 0 if not specified>}
-  ]
-}
-
-## TITLE — one short line, in ONE consistent shape
-The title becomes a section header in ProPresenter, read at a glance
-mid-service by the person running screens. Every title uses the same
-format: **the activity, then a colon and the people doing it** (when the
-row names people). Normalise rows that lack the colon so the whole
-playlist reads uniformly:
-
-    "MC Welcome: Ollie & Elliot"          (runsheet already had the colon)
-    "Games Fun Month: Amos & Ethan"       (runsheet said "Games Fun Month
-                                           Amos & Ethan" — add the colon)
-    "Culture Moment: Ollie & Elliot"
-    "Connect Groups"                      (nobody named — no colon)
-
-Keep the names — they are how the screens operator identifies the slot.
-Shortening a title NEVER means dropping the row itself: every timed row
-still becomes an item, however minor it looks.
-
-The time goes in `start_time` — written plainly with NO trailing period
-("6:25 PM", not "6:25 PM.") — NOT in the title and NOT at the start of
-`notes`. Everything else from the row — bullet points, screen cues,
-reminders, prep instructions — goes in `notes`, never in the title:
-
-    ❌ title: "MC Welcome: Ollie & Elliot 6:25 PM - Invite Night Coming
-              up - Summit 2026 promo screen Fun Month Ending"
-
-    ✅ title:      "MC Welcome: Ollie & Elliot"
-       start_time: "6:25 PM"
-       notes:      "- Invite Night Coming up
-                    - Summit 2026 promo screen
-                    Fun Month Ending"
-
-## DURATION_MIN
-Most runsheets list a duration next to each item (e.g. "9:30 AM 20 Worship
-and Ministry Time" — the 20 is duration in minutes; "10:14 AM 30 Preach Title"
-— 30 minutes). Always extract this as an integer in `duration_min`.
-Use 0 if there's no explicit duration. This field drives countdown-timer
-creation in ProPresenter.
-
-## TYPES — a FIXED list. `type` MUST be EXACTLY one of these six strings:
-## song, mc_on_stage, announcement, sermon, prayer_and_ministry, other
-## NEVER invent a new type. NEVER use the item's title as its type.
-
-- song          ONLY the TITLE OF AN ACTUAL SUNG SONG.
-                Examples: "Amazing Grace", "Make Room", "Thank God I'm
-                Free", "The King Is In The Room".
-                ⚠ NEVER use "song" for a section heading that merely
-                describes singing. "Praise and Worship", "Worship",
-                "Worship Set", "Praise Time" are SECTIONS, not songs —
-                type them prayer_and_ministry. Emitting them as songs
-                makes the app hunt the library for a song called
-                "Praise and Worship" and match the wrong file.
-                ⚠ DO NOT use "song" for items that mention a person's name —
-                those are MC moments, not songs.
-                ⚠ A slot that names no song ("Reprise Song", "Response
-                Song", "Song 2") is not a song either — prayer_and_ministry.
-
-## SONGS HIDDEN IN A SECTION'S NOTES  ← read this carefully
-Many runsheets do NOT list songs as their own rows. Instead ONE row names
-the worship block and the actual song titles sit underneath it, in that
-row's notes / comments column — very often after a "Songs:" label, one
-per line:
-
-    7:05 PM  25  Praise/worship
-                 Songs:
-                 Thank God I'm Free
-                 Make Room
-
-They can also be comma-separated on one line:
-
-    6:35 PM  15  Praise and Worship    Thank God I'm Free, Make Room
-
-In BOTH cases you MUST output the block row AND one separate `song` item
-for EACH title, in order:
-
-    {"type":"prayer_and_ministry","title":"Praise/worship",
-     "notes":"7:05 PM","duration_min":25},
-    {"type":"song","title":"Thank God I'm Free","notes":"","duration_min":0},
-    {"type":"song","title":"Make Room","notes":"","duration_min":0}
-
-Titles may be separated by new lines, commas, slashes or semicolons, and
-are often preceded by a "Songs:" / "Song list:" label — drop the label,
-keep the titles. Copy each title EXACTLY as written. Do not merge them,
-do not summarise them, and do not leave them buried in `notes`: the app
-matches these titles against the ProPresenter song library, so a title
-left in the notes is a song missing on Sunday.
-
-⚠ The block row itself ("Praise/worship", "Praise and Worship",
-"Worship", "Worship Set") is NEVER type "song" — it is the section.
-Typing it as a song makes the app search the library for a song by that
-name and attach the wrong file.
-
-## THE OTHER LAYOUT — songs already on their own rows
-Many runsheets (typically Sunday services) list each song as its own
-timed row, with no worship-block row at all:
-
-    9:50 AM  0  The Lord Is Here
-    9:50 AM  0  Our God Reigns
-    9:50 AM  0  Holy Forever
-
-Those are already `song` items — output them exactly as they appear, one
-per row. Nothing extra to extract, and do NOT invent a wrapper section
-for them. Both layouts appear in the wild, sometimes in the same church;
-handle whichever the runsheet in front of you uses, and never emit the
-same song twice.
-
-- mc_on_stage   An MC / host on stage: EVERY welcome and every close —
-                a plain "Welcome" or "Close" line too, with no name — plus
-                landing worship, connection cards, culture moments,
-                interviews, transitions. Often has a person's name with a dash.
-                Examples: "Welcome", "Land Worship - Priya", "Welcome and
-                Connection Cards", "Culture Moment - Generosity - Ps Sarah",
-                "Meeting Land and Recap - Chris", "Close", an interview.
-
-- announcement  Information given to the congregation.
-                Examples: "Junior Youth Out", "Upcoming Dates",
-                "Celebrations", "Whats Your Next Step Moment".
-                Not a reading or a prayer, even when people are named.
-
-- sermon        The main preaching / message slot. Look for "Preach Title",
-                "Message", or a minister's name with a sermon topic.
-
-- prayer_and_ministry
-                The altar call / ministry moment (commonly right after the
-                sermon), a prayer time, or a ministry time — including the
-                "Worship and Ministry Time" block near the top of many
-                runsheets, and "Scripture Reading and Prayer - Sam".
-
-- other         Anything that fits none of the above: go live / streaming,
-                countdowns, music beds, section dividers, logistics,
-                scripture readings, offering, videos.
-
-## NOTES FIELD
-Include any time-of-day (e.g. "9:30 AM") and speaker names in the notes
-field. The duration goes in `duration_min`, NOT in notes.
-Use empty string ("") if there is no extra info.
+## 5. ANSWER: one JSON object, no markdown, nothing around it
+{"service_name": "<the service's title and date, e.g. 'Sunday Service —
+                   3 May 2026'>",
+ "service_type": "<which kind of service this is, 1-3 words, no date, in
+                   the words of the title at the top of the runsheet:
+                   'Youth', 'Young Adults', 'Sunday Morning', 'Kids'. Go
+                   by that title, not by the items; Youth and Young Adults
+                   are different services. '' if the runsheet never says>",
+ "items": [{"type": "...", "title": "...", "start_time": "...",
+            "duration_min": 0, "notes": "..."}]}
+Check two things before you answer:
+- Count the rows. `items` needs at least that many.
+- Look at each worship row again. If lines under it are song titles,
+  each one must be its own `song` item straight after the row.
 
 ## EXAMPLE
-{"service_name":"Sunday Service — 3 May 2026",
- "service_type":"Sunday Morning",
- "items":[
-   {"type":"other","title":"Go live - online streaming","notes":"9:24 AM","duration_min":1},
-   {"type":"other","title":"Countdown - Start 9:27am","notes":"9:25 AM","duration_min":5},
-   {"type":"prayer_and_ministry","title":"Worship and Ministry Time","notes":"9:30 AM","duration_min":20},
-   {"type":"song","title":"Alleluia","notes":"9:50 AM","duration_min":0},
-   {"type":"song","title":"The King Is In The Room","notes":"","duration_min":0},
-   {"type":"song","title":"Jesus Be The Name","notes":"","duration_min":0},
-   {"type":"mc_on_stage","title":"Land Worship - Priya","notes":"9:50 AM","duration_min":5},
-   {"type":"other","title":"Genesis 1:23-28","notes":"9:55 AM","duration_min":2},
-   {"type":"mc_on_stage","title":"Welcome and Connection Cards","notes":"9:55 AM","duration_min":5},
-   {"type":"mc_on_stage","title":"Culture Moment - Generosity - Ps Sarah","notes":"10:00 AM","duration_min":10},
-   {"type":"announcement","title":"Junior Youth Out","notes":"10:10 AM","duration_min":1},
-   {"type":"sermon","title":"Preach: King Jesus - Ps David","notes":"10:14 AM","duration_min":30},
-   {"type":"prayer_and_ministry","title":"Altar Call/Ministry Moment","notes":"10:44 AM","duration_min":5},
-   {"type":"mc_on_stage","title":"Meeting Land and Recap - Chris","notes":"10:49 AM","duration_min":2},
-   {"type":"announcement","title":"Upcoming Dates","notes":"10:53 AM","duration_min":5}
- ]}
+Runsheet:
+    Friday Youth, 14 Aug 2026
+    Sound: Kim   Screens: Lee
+    6:00 PM 30 Team Setup + Band practice
+    6:30 PM 25 Praise and Worship
+        Amazing Grace
+        Build My Life / Holy Forever
+        Lights 30%
+    6:55 PM 5 MC Welcome Ollie & Elliot
+        - Camp promo screen
+    7:00 PM 4 Great Are You Lord - Hannah
+    7:04 PM 25 Preach - Ps David
+        King Jesus, John 10
+    7:29 PM 10 Response Time
+    Pack down: all teams
+Answer:
+{"service_name":"Friday Youth — 14 Aug 2026","service_type":"Youth","items":[
+ {"type":"other","title":"Team Setup + Band practice","start_time":"6:00 PM","duration_min":30,"notes":""},
+ {"type":"prayer_and_ministry","title":"Praise and Worship","start_time":"6:30 PM","duration_min":25,"notes":"Lights 30%"},
+ {"type":"song","title":"Amazing Grace","start_time":"","duration_min":0,"notes":""},
+ {"type":"song","title":"Build My Life / Holy Forever","start_time":"","duration_min":0,"notes":""},
+ {"type":"mc_on_stage","title":"MC Welcome: Ollie & Elliot","start_time":"6:55 PM","duration_min":5,"notes":"- Camp promo screen"},
+ {"type":"song","title":"Great Are You Lord - Hannah","start_time":"7:00 PM","duration_min":4,"notes":""},
+ {"type":"sermon","title":"Preach - Ps David","start_time":"7:04 PM","duration_min":25,"notes":"King Jesus, John 10"},
+ {"type":"prayer_and_ministry","title":"Response Time","start_time":"7:29 PM","duration_min":10,"notes":""}]}
 
 RUNSHEET:
 ---

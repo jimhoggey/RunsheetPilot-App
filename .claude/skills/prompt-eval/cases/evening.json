@@ -1,0 +1,16 @@
+{"source": "evening.txt",
+ "about": "Synthetic. No times of day, only durations; songs on their own lines, some labelled Hymn or Song, some bare; a total that is not a row.",
+ "lines": [
+  {"title": "Call to Worship", "time": "", "type": ["prayer_and_ministry", "mc_on_stage", "other"]},
+  {"title": "Great Is Thy Faithfulness", "time": "", "type": ["song"]},
+  {"title": "Welcome and Notices", "time": "", "type": ["mc_on_stage", "announcement"]},
+  {"title": "Prayer of Confession", "time": "", "type": ["prayer_and_ministry"]},
+  {"title": "In Christ Alone", "time": "", "type": ["song"]},
+  {"title": "Bible Reading: Luke 1:26-38", "time": "", "type": ["other"]},
+  {"title": "Kids Talk", "time": "", "type": ["other", "mc_on_stage", "sermon"]},
+  {"title": "O Come O Come Emmanuel", "time": "", "type": ["song"]},
+  {"title": "Sermon: The Promise Kept", "time": "", "type": ["sermon"]},
+  {"title": "Joy To The World", "time": "", "type": ["song"]},
+  {"title": "Prayers for Others", "time": "", "type": ["prayer_and_ministry"]},
+  {"title": "Blessing", "time": "", "type": ["prayer_and_ministry", "other", "mc_on_stage"]}
+ ]}
