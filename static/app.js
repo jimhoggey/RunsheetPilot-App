@@ -1965,9 +1965,8 @@ function _el(tag, cls, text) {
 function _renderServiceFolders() {
   const box = document.getElementById('service-folders');
   box.replaceChildren();
-  if (!_svc.pp_ok) box.append(_el('p', 'settings-hint',
-    'ProPresenter isn’t answering, so its templates and folders can’t be ' +
-    'listed. Open ProPresenter, then open Settings again.'));
+  if (!_svc.pp_ok) box.append(_el('p', 'settings-hint svc-status-unset',
+    'Open ProPresenter to see your templates.'));
   const known = new Set((_svc.templates || []).map(t => t.uuid));
   const cards = [
     ...(_svc.templates || []).map(t => ({name: t.name, template: t.uuid,
@@ -1978,8 +1977,7 @@ function _renderServiceFolders() {
       .map(r => ({name: r.match, template: r.template || ''})),
   ];
   if (!cards.length && _svc.pp_ok) box.append(_el('p', 'settings-hint',
-    'No templates found. A ProPresenter playlist with “Template” or ' +
-    '“Library” in its name shows up here.'));
+    'No templates — name a playlist “… Template”.'));
   for (const c of cards) box.append(_svcCard(c));
 }
 
@@ -1989,21 +1987,18 @@ function _svcCard(c) {
   const state = {folders: [...(row.folders || [])], jobs: {...(row.jobs || {})},
                  notes: {...(row.notes || {})}};
   const card = _el('div', 'svc-card');
-  const status = _el('p', 'svc-status');
+  const status = _el('span', 'svc-status');
   const list = _el('div', 'svc-folders');
   const render = () => {
     const n = state.folders.filter(Boolean).length;
-    status.textContent = n
-      ? `${n} folder${n === 1 ? '' : 's'} — used for every runsheet that matches ` +
-        (c.template ? 'this template.' : `“${c.name}”.`)
-      : 'Not set up yet — the AI guesses the folders for each runsheet.';
+    status.textContent = n ? `${n} folder${n === 1 ? '' : 's'}` : 'Not set up';
     status.classList.toggle('svc-status-unset', !n);
     list.replaceChildren(...state.folders.map((_, i) => _svcFolderRow(c, state, i, render)));
     // A one-click start: the folders whose names look like this service.
     const ideas = (c.suggested || []).filter(f => !state.folders.includes(f));
     if (!n && ideas.length) {
       const tip = _el('div', 'svc-suggest');
-      const use = _el('button', 'btn btn-dim btn-sm', 'Add these');
+      const use = _el('button', 'btn btn-dim btn-sm', 'Add');
       use.type = 'button';
       use.onclick = () => {
         state.folders = [...ideas];
@@ -2012,7 +2007,7 @@ function _svcCard(c) {
         list.querySelector('select')?.focus();
         _saveServiceFolders(c, state);
       };
-      tip.append(_el('span', '', `Looks like ${c.name}: ${ideas.join(', ')}`), use);
+      tip.append(_el('span', '', `Suggested: ${ideas.join(', ')}`), use);
       list.append(tip);
     }
   };
@@ -2024,7 +2019,9 @@ function _svcCard(c) {
     list.querySelector('.svc-folder:last-child select')?.focus();
   };
   render();
-  card.append(_el('div', 'svc-head', c.name), status, list, add);
+  const head = _el('div', 'svc-head');
+  head.append(_el('span', '', c.name), status);
+  card.append(head, list, add);
   return card;
 }
 
