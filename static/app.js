@@ -1052,7 +1052,7 @@ function _folderWarnings(m) {
     'remove it in ProPresenter if it’s finished.');
   const left = m.left || {};
   if (left.announcements) out.push(`${plural(left.announcements, 'announcement',
-    'announcements')} had no announcements line to go under.`);
+    'announcements')} had no announcements or MC line to go under.`);
   if (left.preach) out.push(`${plural(left.preach, 'preach screen', 'preach screens')} ` +
     'weren’t placed: there’s no preach line in this runsheet.');
   return out.length

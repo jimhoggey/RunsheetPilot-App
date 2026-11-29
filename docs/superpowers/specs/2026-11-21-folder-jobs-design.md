@@ -121,7 +121,7 @@ gets a job dropdown next to each ticked folder.
 
 | Situation | Result |
 |---|---|
-| Announcement files, no announcement line | Placed by the AI only; any left over are listed: "3 announcements had no announcements line to go under." |
+| Announcement files, no announcement line | Any the AI didn't place go under the first MC line instead (29 Nov 2026: youth and young adults nights often have no announcements line). Only with no MC line either are they listed: "3 announcements had no announcements or MC line to go under." |
 | Preach files, no preach line | Listed: "2 preach screens weren't placed: no preach line in this runsheet." |
 | Loop folder empty | Nothing placed, nothing said |
 

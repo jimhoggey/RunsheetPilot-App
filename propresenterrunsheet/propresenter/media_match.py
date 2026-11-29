@@ -385,7 +385,8 @@ def place(items: list, picks, offered: list, fixed=None) -> tuple:
     each (owner, 28 Oct 2026: a hold screen or a giving QR belongs in more
     than one place), at most four to a line. `every` files go in exactly
     once whatever the model says: one it didn't place goes under the
-    first announcement line. `preach` files go under the first sermon,
+    first announcement line, else the first MC line. `preach` files go
+    under the first sermon,
     `start` files open the first line and `end` files close the last.
 
     A screen the template already puts anywhere in the playlist is never
@@ -426,7 +427,12 @@ def place(items: list, picks, offered: list, fixed=None) -> tuple:
                 done.add(a["uuid"])
         elif sum(e["job"] == "pick" for e in out.get(i, [])) < MAX_PER_ITEM:
             put(i, a)
+    # The announcements line, as on a Sunday; a youth or young adults night
+    # often has none, so its first MC line — the host is who would read them
+    # out (owner, 29 Nov 2026). Left over only when there's neither.
     home = _first(items, "announcement")
+    if home is None:
+        home = _first(items, "mc_on_stage")
     for a in by_n.values():
         if a.get("job") != "every" or a["uuid"] in done:
             continue

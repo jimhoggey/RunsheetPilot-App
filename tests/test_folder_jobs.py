@@ -128,6 +128,18 @@ def test_with_no_announcements_or_preach_line_the_leftovers_are_counted():
     assert [e["uuid"] for e in out[0]] == ["L1"] and [e["uuid"] for e in out[1]] == ["L2"]
 
 
+def test_with_no_announcements_line_they_go_to_the_first_mc_line():
+    """A young adults night (29 Nov 2026) has no announcements line; its
+    host is who reads them out."""
+    items = [{"title": "YA Arrival and Hang Out", "type": "other"},
+             {"title": "Look At What The Lord Has Done - Laura MC", "type": "mc_on_stage"},
+             {"title": "Preach", "type": "sermon"},
+             {"title": "MC Close - Laura", "type": "mc_on_stage"}]
+    out, left = _placed([], items)
+    assert [e["uuid"] for e in out[1] if e["job"] == "every"] == ["A1", "A2", "A3"]
+    assert left["announcements"] == 0
+
+
 def test_a_screen_the_template_already_has_is_not_added_again():
     """The office may keep Welcome and Giving in the Announcements folder
     to see them; the template still owns them, so they show once."""
