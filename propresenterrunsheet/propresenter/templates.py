@@ -301,7 +301,7 @@ def resolve_object(title: str, objects: list):
 
     Rule: every word of the object's name must appear in the title
     ("Welcome" ⊆ "Welcome and Connection Cards"; "Preach - Beyond" ⊆
-    "Preach - Beyond - Ps Cathie Green"). Requiring ALL of the object's
+    "Preach - Beyond - Ps Tane Moss"). Requiring ALL of the object's
     words keeps generic overlap from misfiring — "Post Service Media"
     shares only "service" with "END SERVICE LOOP" and must not drag a
     loop video into the playlist.

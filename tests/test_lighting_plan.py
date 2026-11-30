@@ -26,7 +26,7 @@ ITEMS = [
     {"title": "Worship and Ministry Time"},
     {"title": "Jesus=Joy"},
     {"title": "Worthy"},
-    {"title": "Preach - Matt", "lighting_steps": [{"level": "25%", "when": "thanks band"}]},
+    {"title": "Preach - Dan", "lighting_steps": [{"level": "25%", "when": "thanks band"}]},
 ]
 
 
@@ -83,7 +83,7 @@ def test_the_items_already_lit_are_named_as_such_in_the_prompt(model):
     sent = model([])
     lp.plan_lighting(ITEMS, GUIDE, "sk-or-x", "")
     asked = sent["body"]["messages"][0]["content"]
-    assert "4. Preach - Matt  (the runsheet sets this item's lighting itself)" in asked
+    assert "4. Preach - Dan  (the runsheet sets this item's lighting itself)" in asked
     assert "2. Jesus=Joy" in asked and "halfway through first song" in asked
 
 

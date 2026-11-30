@@ -135,7 +135,7 @@ def _covered(row, items) -> bool:
     """Is this raw-text row represented among the model's items?
 
     Primarily by time — the model may legitimately reword the title
-    ("Games Fun Month Amos & Ethan" → "Games Fun Month: Amos & Ethan").
+    ("Games Fun Month Omar & Felix" → "Games Fun Month: Omar & Felix").
     Title-overlap is the fallback for items without a start_time (older
     prompt versions, or a model that leaves the field blank): covered if
     at least half the row's title words appear in some item's title.

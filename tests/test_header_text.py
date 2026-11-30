@@ -7,7 +7,7 @@ NOT the place for the runsheet's bullet points.
 The bug this fixes: `_coloured_header_for` used to append the whole
 `notes` blob to the title, so a header came out as
 
-    MC Welcome: Ollie & Elliot  —  6:25 PM
+    MC Welcome: Leo & Amy  —  6:25 PM
     - Invite Night Coming up
     - Summit 2026 promo screen
     Fun Month Ending
@@ -17,7 +17,7 @@ that `title` and `notes` were always separate fields — this was never a
 model problem, it was the renderer gluing them together.
 
 The shape now is `Title — 6:25 PM (5 min)`. The people's names ride along
-inside the title ("MC Welcome: Ollie & Elliot"), which is where the model
+inside the title ("MC Welcome: Leo & Amy"), which is where the model
 already puts them.
 
 `start_time` is a real field on the parsed item now. Before it existed
@@ -40,30 +40,30 @@ def _header(parsed):
 
 def test_header_is_title_time_and_duration():
     assert _header({"type": "mc_on_stage",
-                    "title": "MC Welcome: Ollie & Elliot",
+                    "title": "MC Welcome: Leo & Amy",
                     "start_time": "6:25 PM",
-                    "duration_min": 5}) == "MC Welcome: Ollie & Elliot — 6:25 PM (5 min)"
+                    "duration_min": 5}) == "MC Welcome: Leo & Amy — 6:25 PM (5 min)"
 
 
 def test_the_notes_blob_never_reaches_the_header():
     """The actual reported bug, verbatim from the operator's runsheet."""
     label = _header({
         "type": "mc_on_stage",
-        "title": "MC Welcome: Ollie & Elliot",
+        "title": "MC Welcome: Leo & Amy",
         "start_time": "6:25 PM",
         "duration_min": 5,
         "notes": "- Invite Night Coming up\n- Summit 2026 promo screen\n"
                  "Fun Month Ending",
     })
-    assert label == "MC Welcome: Ollie & Elliot — 6:25 PM (5 min)"
+    assert label == "MC Welcome: Leo & Amy — 6:25 PM (5 min)"
     assert "Invite Night" not in label
     assert "\n" not in label
 
 
 def test_peoples_names_in_the_title_are_preserved():
     """The screens person identifies a slot by who is on stage."""
-    assert "Amos & Ethan" in _header({
-        "type": "other", "title": "Games Fun Month Amos & Ethan",
+    assert "Omar & Felix" in _header({
+        "type": "other", "title": "Games Fun Month Omar & Felix",
         "start_time": "6:30 PM", "duration_min": 40})
 
 
@@ -152,7 +152,7 @@ def test_unmatched_song_header_is_short_too():
     label = _header({
         "type": "song", "title": "Mystery Song", "start_time": "7:05 PM",
         "duration_min": 4,
-        "notes": "Key of G\nBand to start quiet\nLeader: Sam",
+        "notes": "Key of G\nBand to start quiet\nLeader: Rory",
     })
     assert label == "⚠ ACTION NEEDED — Mystery Song — 7:05 PM (4 min)"
     assert "Key of G" not in label
@@ -161,10 +161,10 @@ def test_unmatched_song_header_is_short_too():
 def test_header_label_is_reusable_on_its_own():
     """Exposed so the section-expansion path and the fallback path build
     the same string — that divergence is what caused this bug."""
-    assert header_label({"title": "Culture Moment: Ollie & Elliot",
+    assert header_label({"title": "Culture Moment: Leo & Amy",
                          "start_time": "7:10 PM",
                          "duration_min": 5}) == \
-        "Culture Moment: Ollie & Elliot — 7:10 PM (5 min)"
+        "Culture Moment: Leo & Amy — 7:10 PM (5 min)"
 
 
 def test_whitespace_around_fields_is_tidied():
@@ -176,7 +176,7 @@ def test_model_added_trailing_period_on_the_time_is_stripped():
     """Seen live on 14 Aug 2026: the model emitted "6:25 PM." (the
     runsheet has no period) and every PP header carried the dot."""
     assert _header({"type": "mc_on_stage",
-                    "title": "MC Welcome: Ollie & Elliot",
+                    "title": "MC Welcome: Leo & Amy",
                     "start_time": "6:25 PM.",
                     "duration_min": 5}) == \
-        "MC Welcome: Ollie & Elliot — 6:25 PM (5 min)"
+        "MC Welcome: Leo & Amy — 6:25 PM (5 min)"

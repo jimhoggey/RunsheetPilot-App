@@ -239,10 +239,10 @@ def test_name_matching_forgives_trailing_space_and_case():
 
 
 def test_media_missing_from_bin_is_dropped_and_reported():
-    matched = [_matched_with_media("Preach - Beyond - Ps Cathie",
+    matched = [_matched_with_media("Preach - Beyond - Ps Tane",
                                    "Preach - Beyond")]
     unlinked = relink_media(matched, BIN)
-    assert unlinked == [{"item_title": "Preach - Beyond - Ps Cathie",
+    assert unlinked == [{"item_title": "Preach - Beyond - Ps Tane",
                          "media_name": "Preach - Beyond"}]
     # The whole match collapses (its only item is gone) — the runsheet
     # item falls back to a plain coloured header, so create SUCCEEDS.

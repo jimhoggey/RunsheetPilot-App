@@ -79,7 +79,7 @@ def resolve_library_name(name: str, items: list):
 
 
 # How a runsheet writes a song line around the song itself: "Reprise - X",
-# "X (Reprise)", "X - Laura MC", "X / Y" for a medley. Titles arrive from
+# "X (Reprise)", "X - Bec MC", "X / Y" for a medley. Titles arrive from
 # the request, so spaces are collapsed and the length capped before any
 # pattern sees them, and every pattern is linear (CodeQL #199-#202: the
 # first version's `\s*…\s*$` shapes were polynomial on runs of spaces).
@@ -104,7 +104,7 @@ def _without_trailer(s: str) -> str:
 def song_parts(title: str) -> list:
     """The song names one runsheet line may hold, cleaned: "Reprise - The
     Blood / Worthy Of It All" → ["The Blood", "Worthy Of It All"],
-    "Look At What The Lord Has Done - Laura MC" → ["Look At What The Lord
+    "Look At What The Lord Has Done - Bec MC" → ["Look At What The Lord
     Has Done"]. Only the last " - …" is dropped, and only when something is
     left, so "It Is Well - Live" loses "Live" but "Hallelujah" stays."""
     text = _without_reprise(" ".join(str(title or "").split())[:200])

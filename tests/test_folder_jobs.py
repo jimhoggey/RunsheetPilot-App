@@ -132,9 +132,9 @@ def test_with_no_announcements_line_they_go_to_the_first_mc_line():
     """A young adults night (29 Nov 2026) has no announcements line; its
     host is who reads them out."""
     items = [{"title": "YA Arrival and Hang Out", "type": "other"},
-             {"title": "Look At What The Lord Has Done - Laura MC", "type": "mc_on_stage"},
+             {"title": "Look At What The Lord Has Done - Bec MC", "type": "mc_on_stage"},
              {"title": "Preach", "type": "sermon"},
-             {"title": "MC Close - Laura", "type": "mc_on_stage"}]
+             {"title": "MC Close - Bec", "type": "mc_on_stage"}]
     out, left = _placed([], items)
     assert [e["uuid"] for e in out[1] if e["job"] == "every"] == ["A1", "A2", "A3"]
     assert left["announcements"] == 0

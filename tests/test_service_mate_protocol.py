@@ -22,7 +22,7 @@ NOW = dt.datetime(2026, 8, 20, 19, 7, 35, 120000)
 def _state(**over):
     s = {
         "items": [
-            {"title": "Games Fun Month Amos & Ethan", "type": "song",
+            {"title": "Games Fun Month Omar & Felix", "type": "song",
              "duration_min": 5, "notes": "Fill prizes into the golden Esky",
              "cues": {"screen": "Show Points screen",
                       "sound": "Band mics live", "lights": "Stage wash"}},
@@ -46,7 +46,7 @@ def test_payload_has_every_contract_field():
         assert key in p, f"missing contract field {key}"
     assert p["role"] == "screen"
     assert p["layout"] == "compact"
-    assert p["title"] == "Games Fun Month Amos & Ethan"
+    assert p["title"] == "Games Fun Month Omar & Felix"
     assert p["cue"] == "Show Points screen"
     assert p["next_title"] == "MC Welcome"
 
@@ -424,10 +424,10 @@ def test_next_type_is_sent(daemon_env):
 
 def test_cues_list_is_sent_as_an_array():
     s = _state()
-    s["items"][0]["cues"]["sound"] = ["Mics on for Kiara & Annie",
+    s["items"][0]["cues"]["sound"] = ["Mics on for Jules & Zoe",
                                       "Trailer video - unmute audio"]
     p = build_state_payload("sound", "compact", s, None, NOW)
-    assert p["cues"] == ["Mics on for Kiara & Annie",
+    assert p["cues"] == ["Mics on for Jules & Zoe",
                          "Trailer video - unmute audio"]
 
 
