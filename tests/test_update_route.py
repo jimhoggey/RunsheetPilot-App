@@ -243,10 +243,18 @@ def test_a_write_that_loses_a_slide_is_rolled_back_even_on_HTTP_204(client, pp,
         return resp
 
     monkeypatch.setattr(requests, "put", lossy_put)
+    events = []
+    monkeypatch.setattr(playlist_mod.stats, "track",
+                        lambda name, **props: events.append((name, props)))
     res = _post(client)
     assert res["ok"] is False and res["rollback_verified"] is True
     assert _content_names(pp["items"]) == [
         "PRESERVICE LOOP", "IMG_4021", "WELCOME SLIDE"]
+    # The online event says which kind of failure it was, in numbers only:
+    # the slide's name stays in app.log.
+    assert events == [("playlist_update_failed", {
+        "reason": "rolled_back", "items": 2, "http": 204, "read_back": 1,
+        "missing": 1, "extra": 0, "reordered": 0})]
 
 
 def test_a_failed_rollback_hands_over_the_backup_and_the_item_names(client, pp):
