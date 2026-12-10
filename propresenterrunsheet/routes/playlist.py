@@ -1012,10 +1012,17 @@ def api_update_playlist():
                       log_safe(", ".join(check["extra"]), 200),
                       check["reordered"])
             rb = safety.rollback(base, playlist_uuid, plan["raw"])
+            # The same story as the log line, in numbers only, so the
+            # dashboard can tell a refusal from a dropped slide.
+            outcome = "rolled_back" if rb["verified"] else "rollback_failed"
+            stats.track("playlist_update_failed", reason=outcome,
+                        items=len(matched), http=int(r.status_code),
+                        read_back=int(after is not None),
+                        missing=len(check["missing"]),
+                        extra=len(check["extra"]),
+                        reordered=int(check["reordered"]))
             if rb["verified"]:
                 safety.mark_snapshot(snap_path, "rolled_back")
-                stats.track("playlist_update_failed",
-                            reason="rolled_back", items=len(matched))
                 return jsonify({"ok": False, "rolled_back": True,
                     "rollback_verified": True,
                     "snapshot_path": str(snap_path),
@@ -1025,8 +1032,6 @@ def api_update_playlist():
                         f"playlist was put back exactly as it was — all "
                         f"{plan['report']['content_count']} items, same "
                         "order, checked. Nothing was lost."})
-            stats.track("playlist_update_failed", reason="rollback_failed",
-                        items=len(matched))
             return jsonify({"ok": False, "rolled_back": True,
                 "rollback_verified": False,
                 "snapshot_path": str(snap_path),
